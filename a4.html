@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mô Phỏng: Hiện Tượng Hướng Sáng (Bài 32 - KHTN 7)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background-color: #1e1e24;
+            color: #ffffff; margin: 0; padding: 20px;
+            overscroll-behavior: none;
+            min-height: 100vh;
+        }
+        .header { text-align: center; margin-bottom: 15px; }
+        h1 { color: #FFCA28; margin: 0 0 5px 0; font-size: 26px; text-transform: uppercase; letter-spacing: 1px; }
+        p.subtitle { color: #AEEA00; font-size: 16px; margin: 0 0 10px 0; }
+        p.instruction { color: #B0BEC5; font-size: 14px; margin: 0; font-style: italic; }
+        
+        .simulation-container {
+            position: relative; background: #2c2c35; border-radius: 12px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6), inset 0 0 50px rgba(0,0,0,0.3);
+            border: 3px solid #546E7A;
+            touch-action: none; /* Cực kỳ quan trọng để kéo thả trên màn hình cảm ứng */
+            overflow: hidden;
+        }
+
+        /* Hoạt ảnh dòng chảy của mũi tên */
+        // 2. Cập nhật đường mũi tên
+            flowLight.setAttribute('d', `M ${sunX} ${sunY} L ${targetX} ${targetY - 10}`);
+            let offset = sunX < baseX ? 28 : -28; // Mũi tên xanh bám bên ngoài thân
+            flowGrow.setAttribute('d', `M ${baseX + offset} 360 Q ${cpX + offset} ${cpY} ${targetX + (offset*0.4)} ${targetY + 25}`);
+
+            // 3. Cập nhật vị trí các hạt ánh sáng
+            particles.forEach(p => {
+                p.progress += p.speed;
+                if (p.progress > 1) {
+                    p.progress = 0;
+                    p.spread = (Math.random() - 0.5) * (90 + Math.abs(dx)*0.3); // Tỏa rộng theo góc nghiêng
+                }
+
+        #sunGroup { cursor: grab; }
+        #sunGroup:active { cursor: grabbing; }
+
+        /* Chữ nhãn dán trong hộp */
+        .box-label { font-family: 'Arial', sans-serif; font-size: 20px; font-weight: bold; fill: #546E7A; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Bài 32: Cảm ứng ở sinh vật</h1>
+        <p class="subtitle">Thí nghiệm ảo: Chứng minh ngọn cây phát triển hướng về nguồn sáng</p>
+        <p class="instruction">(Giáo viên/Học sinh: Nhấn giữ và kéo Mặt trời để thay đổi hướng chiếu sáng)</p>
+    </div>
+
+    <div class="simulation-container">
+        <svg id="simArea" width="600" height="550" viewBox="0 0 600 550">
+            <defs>
+                <filter id="glowSun" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur stdDeviation="15" result="blur1" />
+                    <feGaussianBlur stdDeviation="25" result="blur2" />
+                    <feMerge>
+                        <feMergeNode in="blur2" />
+                        <feMergeNode in="blur1" />
+                        <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                </filter>
+
+                <marker id="arrowLight" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#FFEB3B" />
+                </marker>
+                <marker id="arrowHormone" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#00E676" />
+                </marker>
+            </defs>
+
+            <path d="M 50 500 L 50 120 M 50 60 L 220 60 M 380 60 L 550 60 M 550 120 L 550 500 M 50 500 L 550 500" 
+                  fill="none" stroke="#78909C" stroke-width="8" stroke-linecap="round"/>
+            
+            <text x="35" y="95" class="box-label">Lỗ A</text>
+            <text x="280" y="40" class="box-label">Lỗ B</text>
+            <text x="515" y="95" class="box-label">Lỗ C</text>
+
+            <polygon id="bgLight" points="300,80 180,450 420,450" fill="#FFF59D" opacity="0.15" />
+
+            <path id="pathLight" class="flow-line flow-light" marker-end="url(#arrowLight)"/>
+            <path id="pathHormone" class="flow-line flow-hormone" marker-end="url(#arrowHormone)"/>
+
+            <g id="potGroup">
+                <path d="M 230 440 L 370 440 L 345 530 L 255 530 Z" fill="#5D4037" />
+                <rect x="215" y="420" width="170" height="20" fill="#3E2723" rx="6" />
+                <ellipse cx="300" cy="420" rx="75" ry="8" fill="#271410" />
+            </g>
+
+            <path id="stem" fill="none" stroke="#689F38" stroke-width="16" stroke-linecap="round" />
+
+            <g id="plantTop">
+                <path d="M 0 0 C -20 10, -30 15, -45 5" fill="none" stroke="#558B2F" stroke-width="4"/>
+                <path d="M 0 0 C 20 10, 30 15, 45 5" fill="none" stroke="#558B2F" stroke-width="4"/>
+                
+                <path d="M -45 5 C -70 -10, -90 15, -100 5 C -90 -25, -60 -15, -45 5" fill="#33691E"/>
+                <path d="M 45 5 C 70 -10, 90 15, 100 5 C 90 -25, 60 -15, 45 5" fill="#558B2F"/>
+                
+                <path d="M 0 0 C -25 -20, -35 -5, -40 -35 C -20 -40, -10 -25, 0 0" fill="#7CB342"/>
+                <path d="M 0 0 C 25 -20, 35 -5, 40 -35 C 20 -40, 10 -25, 0 0" fill="#8BC34A"/>
+                
+                <path d="M 0 0 Q -15 -45 0 -65 Q 15 -45 0 0" fill="#9CCC65"/>
+            </g>
+
+            <g id="sunGroup" transform="translate(300, 80)">
+                <circle cx="0" cy="0" r="45" fill="#FFF59D" filter="url(#glowSun)"/>
+                <circle cx="0" cy="0" r="25" fill="#FFC107"/>
+            </g>
+        </svg>
+    </div>
+
+    <script>
+        const svg = document.getElementById('simArea');
+        const sun = document.getElementById('sunGroup');
+        const stem = document.getElementById('stem');
+        const plantTop = document.getElementById('plantTop');
+        const pathLight = document.getElementById('pathLight');
+        const pathHormone = document.getElementById('pathHormone');
+        const bgLight = document.getElementById('bgLight');
+
+        let sunX = 300;
+        let sunY = 80;
+        let isDragging = false;
+
+        // Tọa độ gốc của cây (Cố định ở miệng chậu)
+        const baseX = 300;
+        const baseY = 420;
+
+        function animate() {
+            // 1. TÍNH TOÁN ĐỘ CONG BEZIER CHO CÂY
+            let dx = sunX - baseX; // Khoảng cách ngang từ gốc đến mặt trời
+            
+            // Giới hạn độ uốn tối đa để cây không bị gãy gập
+            let bendFactor = Math.max(-160, Math.min(160, dx * 0.55)); 
+            
+            let targetX = baseX + bendFactor; // Tọa độ X của ngọn cây
+            let targetY = 220 + Math.abs(bendFactor) * 0.25; // Tọa độ Y ngọn cây (càng cong càng thấp xuống)
+            
+            let cpX = baseX + bendFactor * 0.4; // Điểm kiểm soát uốn cong
+            let cpY = 320; 
+
+            // Vẽ lại thân cây
+            stem.setAttribute('d', `M ${baseX} ${baseY} Q ${cpX} ${cpY} ${targetX} ${targetY}`);
+
+            // 2. TÍNH GÓC XOAY CHO CỤM LÁ
+            // Lấy góc tiếp tuyến tại ngọn cây để cụm lá nghiêng theo độ cong của thân
+            let angleRad = Math.atan2(targetY - cpY, targetX - cpX);
+            let angleDeg = (angleRad * 180 / Math.PI) + 90;
+            plantTop.setAttribute('transform', `translate(${targetX}, ${targetY}) rotate(${angleDeg})`);
+
+            // 3. VẼ LUỒNG ÁNH SÁNG VÀ HORMONE (Sinh học chính xác)
+            // Mũi tên ánh sáng chiếu từ mặt trời vào ngọn
+            pathLight.setAttribute('d', `M ${sunX} ${sunY} L ${targetX} ${targetY - 20}`);
+            
+            // CẬP NHẬT SINH HỌC: Auxin phân bố nhiều ở phía tối (ngược hướng sáng)
+            // Nếu mặt trời ở bên trái (dx < 0), hormone chạy bên phải (+ offset). Ngược lại.
+            let offsetSide = dx < 0 ? 12 : -12; 
+            
+            // Mũi tên hormone trượt từ gốc lên ngọn dọc theo thân cây (bên phần tối)
+            pathHormone.setAttribute('d', `M ${baseX + offsetSide} ${baseY} Q ${cpX + offsetSide} ${cpY} ${targetX + (offsetSide*0.5)} ${targetY + 25}`);
+
+            // Cập nhật vệt sáng nền
+            bgLight.setAttribute('points', `${sunX},${sunY} ${baseX - 80},420 ${baseX + 80},420`);
+
+            requestAnimationFrame(animate);
+        }
+
+        // --- XỬ LÝ KÉO THẢ (HỖ TRỢ CHUỘT & CẢM ỨNG ĐA ĐIỂM) ---
+        function getMousePos(evt) {
+            const CTM = svg.getScreenCTM();
+            return {
+                x: (evt.clientX - CTM.e) / CTM.a,
+                y: (evt.clientY - CTM.f) / CTM.d
+            };
+        }
+
+        sun.addEventListener('pointerdown', (evt) => {
+            isDragging = true;
+            sun.setPointerCapture(evt.pointerId);
+        });
+
+        svg.addEventListener('pointermove', (evt) => {
+            if (!isDragging) return;
+            evt.preventDefault();
+            let pos = getMousePos(evt);
+            
+            // Giới hạn phạm vi Mặt trời: Không cho rớt xuống đất, không bay ra khỏi khung
+            sunX = Math.max(40, Math.min(560, pos.x));
+            sunY = Math.max(30, Math.min(200, pos.y));
+            
+            sun.setAttribute('transform', `translate(${sunX}, ${sunY})`);
+        });
+
+        const endDrag = (evt) => {
+            isDragging = false;
+            sun.releasePointerCapture(evt.pointerId);
+        };
+
+        window.addEventListener('pointerup', endDrag);
+        window.addEventListener('pointercancel', endDrag);
+
+        // Khởi động vòng lặp Animation
+        animate();
+    </script>
+</body>
+</html>
